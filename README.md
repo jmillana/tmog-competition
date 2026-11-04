@@ -32,9 +32,9 @@ length (minutes, `m:ss` or `h:mm:ss`), or `/tmogc countdown <minutes>`. The red 
 right-click to hide). It also runs `/pull <seconds>` through DBM or BigWigs, or the game countdown without them.
 
 ### Jury and viewers
-- **Viewer mode** (settings, or `/tmogc viewer`): each player can choose to only watch. Viewers are never picked to
+- **Viewer mode** (switch under the status line, settings, or `/tmogc viewer`): each player can choose to only watch. Viewers are never picked to
   showcase and are listed as "viewer". The leader's **Viewers can vote** rule (on by default) decides if they vote.
-- **Jury mode** (leader rule in the settings): only the leader and raid assistants vote (in a party, only the leader).
+- **Jury mode** (leader rule: switch under the status line, only shown to the leader, or the settings): only the leader and raid assistants vote (in a party, only the leader).
   The jury still showcases like everyone else; a jury member who only wants to judge turns on viewer mode.
 - Rule changes apply from the next round: the voter list is fixed when a round starts.
 

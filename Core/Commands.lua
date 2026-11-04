@@ -198,6 +198,7 @@ function TC:SetRule(key, value)
     self.db[key] = value and true or false
     self:SendRules()
     self:Refresh()
+    if ns.Settings then ns.Settings:Refresh() end
 end
 
 function TC:SendRules()

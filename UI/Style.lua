@@ -254,6 +254,72 @@ function S:GearButton(window, onClick, tooltip)
 end
 
 -- Checkbox with a label. getter() returns the state, setter(value) stores it.
+-- On/off switch: a pill-shaped track with a round knob that slides right when on.
+-- Both shapes are anti-aliased textures drawn at their own size (no scaling), so the
+-- rounded edges stay crisp: the knob texture is 16x16 with a 12px circle in the middle.
+local MEDIA = "Interface\\AddOns\\TmogCompetition\\Media\\"
+local PILL, KNOB_TEX = MEDIA .. "TogglePill", MEDIA .. "ToggleKnob"
+local TRACK_W, TRACK_H = 32, 16
+
+function S:Toggle(parent, label, tooltip, getter, setter)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetHeight(20)
+
+    local track = CreateFrame("Frame", nil, b)
+    track:SetSize(TRACK_W, TRACK_H)
+    track:SetPoint("LEFT")
+    track:EnableMouse(false)
+    local pill = track:CreateTexture(nil, "BACKGROUND")
+    pill:SetAllPoints()
+    pill:SetTexture(PILL)
+
+    local knob = track:CreateTexture(nil, "ARTWORK")
+    knob:SetSize(TRACK_H, TRACK_H)
+    knob:SetTexture(KNOB_TEX)
+
+    b.label = self:Text(b, 12, C.text)
+    b.label:SetPoint("LEFT", track, "RIGHT", 8, 0)
+    self:Static(b.label, label)
+
+    function b:Update()
+        local on = getter() and true or false
+        local c = on and C.accent or C.panelHi
+        pill:SetVertexColor(c[1], c[2], c[3], 1)
+        knob:ClearAllPoints()
+        if on then
+            knob:SetPoint("RIGHT")
+            knob:SetVertexColor(1, 1, 1, 1)
+        else
+            knob:SetPoint("LEFT")
+            knob:SetVertexColor(C.muted[1], C.muted[2], C.muted[3], 1)
+        end
+        self.label:SetTextColor(unpack(on and C.text or C.muted))
+        self:SetWidth(TRACK_W + 8 + math.ceil(self.label:GetStringWidth()) + 2)
+        self:SetAlpha(self:IsEnabled() and 1 or 0.45)
+    end
+    b:SetScript("OnClick", function(self)
+        setter(not getter())
+        self:Update()
+    end)
+    b:SetMotionScriptsWhileDisabled(true)
+    b:SetScript("OnEnable", function(self) self:Update() end)
+    b:SetScript("OnDisable", function(self) self:Update() end)
+    b:SetScript("OnEnter", function(self)
+        if self:IsEnabled() then self.label:SetTextColor(unpack(C.accentHi)) end
+        if tooltip then
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+            GameTooltip:SetText(T(tooltip), 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end
+    end)
+    b:SetScript("OnLeave", function(self)
+        self:Update()
+        GameTooltip_Hide()
+    end)
+    b:Update()
+    return b
+end
+
 function S:Checkbox(parent, label, tooltip, getter, setter)
     local b = CreateFrame("Button", nil, parent)
     b:SetHeight(22)

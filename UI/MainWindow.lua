@@ -7,7 +7,7 @@ local C = S.C
 local UI = {}
 ns.UI = UI
 
-local WIDTH, HEIGHT = 400, 780
+local WIDTH, HEIGHT = 400, 806
 local PAD = 14
 local INNER = WIDTH - 2 * PAD
 local ROW_HEIGHT = 22
@@ -59,11 +59,21 @@ function UI:BuildStatus(f)
     self.roundText:SetPoint("LEFT", self.phase, "RIGHT", 8, 0)
     self.leaderText = S:Text(f, 11, C.muted, "RIGHT")
     self.leaderText:SetPoint("RIGHT", f, "TOPRIGHT", -PAD, -57)
+
+    -- Switches under the status line: viewer mode for everyone, jury mode for the leader.
+    self.viewerToggle = S:Toggle(f, "MAIN_VIEWER_TOGGLE", "SETTINGS_VIEWER_TIP",
+        function() return TC.db.viewer end,
+        function(value) TC:SetViewer(value) end)
+    self.viewerToggle:SetPoint("TOPLEFT", PAD, -73)
+    self.juryToggle = S:Toggle(f, "MAIN_JURY_TOGGLE", "SETTINGS_JURY_TIP",
+        function() return TC.db.juryMode end,
+        function(value) TC:SetRule("juryMode", value) end)
+    self.juryToggle:SetPoint("LEFT", self.viewerToggle, "RIGHT", 18, 0)
 end
 
 function UI:BuildContestantCard(f)
     local card = S:Panel(f)
-    card:SetPoint("TOPLEFT", PAD, -76)
+    card:SetPoint("TOPLEFT", PAD, -102)
     card:SetSize(INNER, CARD_H)
 
     local modelBg = S:ModelBackground(card)
@@ -110,9 +120,9 @@ end
 
 function UI:BuildVoting(f)
     local label = S:Label(f, "MAIN_YOUR_VOTE")
-    label:SetPoint("TOPLEFT", PAD, -282)
+    label:SetPoint("TOPLEFT", PAD, -308)
     self.myVoteText = S:Text(f, 11, C.muted, "RIGHT")
-    self.myVoteText:SetPoint("TOPRIGHT", -PAD, -280)
+    self.myVoteText:SetPoint("TOPRIGHT", -PAD, -306)
 
     local count = TC.MAX_SCORE - TC.MIN_SCORE + 1
     local gap = 4
@@ -121,17 +131,17 @@ function UI:BuildVoting(f)
     for score = TC.MIN_SCORE, TC.MAX_SCORE do
         local b = S:Button(f, tostring(score), bw, 32, "secondary", function() TC:Vote(score) end)
         b.label:SetFontObject(S:Font(14))
-        b:SetPoint("TOPLEFT", PAD + (score - TC.MIN_SCORE) * (bw + gap), -298)
+        b:SetPoint("TOPLEFT", PAD + (score - TC.MIN_SCORE) * (bw + gap), -324)
         self.voteButtons[score] = b
     end
 end
 
 function UI:BuildLeaderControls(f)
     self.leaderLabel = S:Label(f, "MAIN_LEADER_CONTROLS")
-    self.leaderLabel:SetPoint("TOPLEFT", PAD, -346)
+    self.leaderLabel:SetPoint("TOPLEFT", PAD, -372)
 
     local bar = CreateFrame("Frame", nil, f)
-    bar:SetPoint("TOPLEFT", PAD, -362)
+    bar:SetPoint("TOPLEFT", PAD, -388)
     bar:SetSize(INNER, 112)
     self.leaderBar = bar
 
@@ -191,7 +201,7 @@ function UI:BuildLeaderControls(f)
         "MAIN_COUNTDOWN_STOP_TIP", "danger")
 
     self.notLeader = S:Panel(f, S.Alpha(C.panel, 0.5))
-    self.notLeader:SetPoint("TOPLEFT", PAD, -350)
+    self.notLeader:SetPoint("TOPLEFT", PAD, -376)
     self.notLeader:SetSize(INNER, 40)
     local text = S:Text(self.notLeader, 11, C.muted, "CENTER")
     text:SetPoint("CENTER")
@@ -580,6 +590,9 @@ function UI:Refresh()
     self:RefreshVoting(db, me)
 
     -- Leader controls
+    self.viewerToggle:Update()
+    self.juryToggle:SetShown(isLeader)
+    self.juryToggle:Update()
     self.leaderLabel:SetShown(isLeader)
     self.leaderBar:SetShown(isLeader)
     self.notLeader:SetShown(not isLeader)
@@ -616,7 +629,7 @@ function UI:Refresh()
     end
 
     -- Leader controls take more room than the "only the leader" note.
-    local top = isLeader and -484 or -400
+    local top = isLeader and -510 or -426
     self.winnerBanner:SetPoint("TOPLEFT", PAD, top)
     self.rankingCard:SetPoint("TOPLEFT", PAD, hasWinner and (top - 38) or top)
 
