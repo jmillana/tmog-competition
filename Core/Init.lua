@@ -10,7 +10,8 @@ TC.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "dev"
 TC.MIN_SCORE, TC.MAX_SCORE = 1, 10
 
 TC.group = {}        -- fullName -> unit token (current group members)
-TC.participants = {} -- fullName -> { version = "x.y.z" } (group members running the addon)
+TC.participants = {} -- fullName -> { version = "x.y.z", viewer = bool } (group members running the addon)
+TC.jury = {}         -- fullName -> true: the leader and raid assistants (who vote in jury mode)
 TC.leader = nil      -- fullName of the group leader
 
 TC.DEFAULTS = {
@@ -36,6 +37,9 @@ TC.DEFAULTS = {
     themeHint = false,     -- leader just pressed Start: highlight Shuffle Themes until a theme or player is drawn
     themeSpinner = "reel",  -- how this player sees the theme draw: "reel" (carousel) or "wheel"
     playerSpinner = "reel", -- same for the player draw
+    viewer = false,        -- this player only watches: never picked to showcase
+    juryMode = false,      -- leader rule: only the leader and assistants vote
+    viewersVote = true,    -- leader rule: viewers can vote (outside jury mode)
     announce = true,
     autoShow = true,
     frame = nil,

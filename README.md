@@ -31,6 +31,13 @@ The leader can also start a countdown with the **Countdown** buttons: **5 min**,
 length (minutes, `m:ss` or `h:mm:ss`), or `/tmogc countdown <minutes>`. The red **Stop** button stops it for everyone. Every player with the addon sees an on-screen `hh:mm:ss` timer (drag to move,
 right-click to hide). It also runs `/pull <seconds>` through DBM or BigWigs, or the game countdown without them.
 
+### Jury and viewers
+- **Viewer mode** (settings, or `/tmogc viewer`): each player can choose to only watch. Viewers are never picked to
+  showcase and are listed as "viewer". The leader's **Viewers can vote** rule (on by default) decides if they vote.
+- **Jury mode** (leader rule in the settings): only the leader and raid assistants vote (in a party, only the leader).
+  The jury still showcases like everyone else; a jury member who only wants to judge turns on viewer mode.
+- Rule changes apply from the next round: the voter list is fixed when a round starts.
+
 Only the group leader can shuffle, start/close rounds, announce the winner and reset. Other clients ignore those messages from anyone else.
 
 ## Language and settings
@@ -53,6 +60,7 @@ Strings live in `Locales/enUS.lua` (also the fallback) and `Locales/esES.lua`; `
 
 - `announce`: turn chat/raid-warning announcements on or off (leader).
 - `autoshow`: turn opening the window automatically when a round starts on or off.
+- `viewer`: turn viewer mode on or off.
 - `sync`: re-announce yourself and ask the leader for the current state.
 
 ## Notes
@@ -63,7 +71,9 @@ Strings live in `Locales/enUS.lua` (also the fallback) and `Locales/esES.lua`; `
 ## Protocol (prefix `TMOGC`, tab-separated)
 | Message | From | Meaning |
 |---|---|---|
-| `HELLO ver wantReply` | anyone | has the addon; `wantReply=1` asks others to reply and the leader to sync |
+| `HELLO ver wantReply viewer` | anyone | has the addon; `wantReply=1` asks others to reply and the leader to sync; `viewer=1` only watches |
+| `VIEWER on` | anyone | turned viewer mode on (1) or off (0) |
+| `RULES juryMode viewersVote` | leader | competition rules (1/0 each; also part of the sync) |
 | `PING` | leader | everyone re-sends HELLO |
 | `PLAYERSPIN` | leader | everyone's player draw opens and starts spinning |
 | `PLAYERRESULT name jitter` | leader | picked player; every spinner slows down and stops on them (the round follows with `ROUND`; jitter is where the wheel stops inside the slice) |

@@ -80,7 +80,7 @@ function TC:ScheduleHello(wantReply)
         self.helloPending = false
         local flag = self.helloWantsReply and 1 or 0
         self.helloWantsReply = false
-        self:Send("HELLO", self.VERSION, flag)
+        self:Send("HELLO", self.VERSION, flag, self.db.viewer and 1 or 0)
     end)
 end
 
@@ -119,6 +119,7 @@ function TC:SendSync()
         self:SendList("VOTERS", db.round, SortedKeys(db.voters))
         self:SendList("VOTED", db.round, SortedKeys(db.votes))
     end
+    self:SendRules()
     if ns.Themes then ns.Themes:SendSync() end
     if ns.Timer then ns.Timer:SendSync() end
 end
@@ -131,7 +132,7 @@ local LEADER_ONLY = {
     PING = true, ROUND = true, CLOSE = true, WINNER = true,
     RESETPOOL = true, RESETALL = true, STATE = true, L = true,
     FINISH = true, NEWCOMP = true, TRCOUNT = true, STARTED = true,
-    PLAYERSPIN = true, PLAYERRESULT = true,
+    PLAYERSPIN = true, PLAYERRESULT = true, RULES = true,
 }
 -- Core/Handlers.lua and modules (Outfit, Themes) register their message types here.
 TC.Handlers, TC.ListHandlers, TC.LEADER_ONLY = Handlers, ListHandlers, LEADER_ONLY

@@ -3,14 +3,42 @@ local ADDON, ns = ...
 local TC = ns.TC
 local Round2 = ns.Util.Round2
 
--- Participants in the group who have not showcased yet.
+-- Viewers only watch: they are never picked to showcase.
+function TC:IsViewer(name)
+    local p = self.participants[name]
+    return p ~= nil and p.viewer == true
+end
+
+function TC:CanCompete(name)
+    return not self:IsViewer(name)
+end
+
+-- Who gets a vote when a round starts (the contestant is left out separately).
+-- Jury mode: only the leader and assistants. Otherwise everyone, viewers if allowed.
+function TC:CanBeVoter(name)
+    local db = self.db
+    if db.juryMode then return self.jury[name] == true end
+    if self:IsViewer(name) then return db.viewersVote end
+    return true
+end
+
+-- Participants in the group who can showcase.
+function TC:GetCompetitors()
+    local list = {}
+    for name in pairs(self.participants) do
+        if self.group[name] and self:CanCompete(name) then list[#list + 1] = name end
+    end
+    table.sort(list)
+    return list
+end
+
+-- Competitors who have not showcased yet.
 function TC:GetPool()
     local db = self.db
     local pool = {}
-    for name in pairs(self.participants) do
-        if self.group[name] and not db.shown[name] then pool[#pool + 1] = name end
+    for _, name in ipairs(self:GetCompetitors()) do
+        if not db.shown[name] then pool[#pool + 1] = name end
     end
-    table.sort(pool)
     return pool
 end
 
@@ -112,6 +140,8 @@ function TC:GetScoreboard()
             status = "MAIN_STATUS_ON_STAGE"
         elseif db.shown[name] then
             status = "MAIN_STATUS_SHOWN"
+        elseif self:IsViewer(name) then
+            status = "MAIN_STATUS_VIEWER"
         else
             status = "MAIN_STATUS_WAITING"
         end

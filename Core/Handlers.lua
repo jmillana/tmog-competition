@@ -4,14 +4,25 @@ local TC = ns.TC
 local Split = ns.Util.Split
 local Handlers, ListHandlers = TC.Handlers, TC.ListHandlers
 
-function Handlers.HELLO(self, sender, version, wantReply)
-    self.participants[sender] = { version = version }
+function Handlers.HELLO(self, sender, version, wantReply, viewer)
+    self.participants[sender] = { version = version, viewer = viewer == "1" }
     if wantReply == "1" then
         self:ScheduleHello(false)
         if self:IsLeader() then self:ScheduleSync() end
         -- Everyone who already showcased re-sends their own outfit to the newcomer.
         if ns.Outfit and self.db.shown[self:Me()] then ns.Outfit:ScheduleResend() end
     end
+end
+
+function Handlers.VIEWER(self, sender, on)
+    local p = self.participants[sender]
+    if p then p.viewer = on == "1" end
+end
+
+function Handlers.RULES(self, sender, juryMode, viewersVote)
+    self.db.juryMode = juryMode == "1"
+    self.db.viewersVote = viewersVote ~= "0"
+    if ns.Settings then ns.Settings:Refresh() end
 end
 
 function Handlers.PING(self)

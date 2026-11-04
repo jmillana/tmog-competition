@@ -451,7 +451,14 @@ function UI:RefreshVoting(db, me)
     elseif me == db.contestant then
         self.myVoteText:SetText(S:Color(C.accent, L.MAIN_ON_STAGE))
     elseif not db.voters[me] then
-        self.myVoteText:SetText(L.MAIN_JOINED_MID_ROUND)
+        -- Explain why: the rules, or joining after the round started.
+        local reason = L.MAIN_JOINED_MID_ROUND
+        if db.juryMode and not TC.jury[me] then
+            reason = L.MAIN_JURY_ONLY
+        elseif not db.juryMode and TC:IsViewer(me) and not db.viewersVote then
+            reason = L.MAIN_VIEWERS_NO_VOTE
+        end
+        self.myVoteText:SetText(reason)
     elseif db.myVote then
         self.myVoteText:SetText(L:Format("MAIN_VOTED", { score = S:Color(C.accent, db.myVote) }))
     else
@@ -563,6 +570,9 @@ function UI:Refresh()
     else
         self.roundText:SetText(db.round > 0 and L:Format("MAIN_ROUND", { round = db.round }) or L.MAIN_NOT_STARTED)
     end
+    if db.juryMode then
+        self.roundText:SetText(self.roundText:GetText() .. S:Color(C.muted, "  -  " .. L.MAIN_JURY_MODE))
+    end
     self.leaderText:SetText(TC.leader and (S:Color(C.muted, L.MAIN_LEADER_LABEL .. " ") .. self:ColoredName(TC.leader)) or "")
     self.themeText:SetText(db.currentTheme and (L.MAIN_THEME_LABEL .. " " .. S:Color(C.gold, db.currentTheme)) or "")
 
@@ -613,10 +623,7 @@ function UI:Refresh()
     self:RefreshRanking(db)
 
     -- Footer
-    local inGroup = 0
-    for name in pairs(TC.participants) do
-        if TC.group[name] then inGroup = inGroup + 1 end
-    end
+    local inGroup = #TC:GetCompetitors() -- viewers don't showcase
     local footer = L:Format("MAIN_STILL_TO_SHOWCASE", { left = S:Color(C.text, #pool), total = inGroup })
     local missing = TC:GetMissingAddon()
     if #missing > 0 then

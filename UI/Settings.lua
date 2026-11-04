@@ -6,7 +6,7 @@ local C = S.C
 local Settings = {}
 ns.Settings = Settings
 
-local WIDTH, HEIGHT = 330, 440
+local WIDTH, HEIGHT = 330, 548
 local PAD = 16
 local INNER = WIDTH - 2 * PAD
 
@@ -55,22 +55,47 @@ function Settings:Build()
     self.autoShow:SetPoint("TOPLEFT", PAD, -214)
     self.autoShow:SetWidth(INNER)
 
+    self.viewer = S:Checkbox(f, "SETTINGS_VIEWER",
+        "SETTINGS_VIEWER_TIP",
+        function() return TC.db.viewer end,
+        function(value) TC:SetViewer(value) end)
+    self.viewer:SetPoint("TOPLEFT", PAD, -240)
+    self.viewer:SetWidth(INNER)
+
+    -- Rules set by the leader and sent to everyone (greyed out for the others).
+    local rulesLabel = S:Label(f, "SETTINGS_RULES")
+    rulesLabel:SetPoint("TOPLEFT", PAD, -276)
+
     self.restartRounds = S:Checkbox(f, "SETTINGS_RESTART_ROUNDS",
         "SETTINGS_RESTART_ROUNDS_TIP",
         function() return TC.db.restartRounds end,
         function(value) TC.db.restartRounds = value end)
-    self.restartRounds:SetPoint("TOPLEFT", PAD, -240)
+    self.restartRounds:SetPoint("TOPLEFT", PAD, -292)
     self.restartRounds:SetWidth(INNER)
+
+    self.juryMode = S:Checkbox(f, "SETTINGS_JURY",
+        "SETTINGS_JURY_TIP",
+        function() return TC.db.juryMode end,
+        function(value) TC:SetRule("juryMode", value) end)
+    self.juryMode:SetPoint("TOPLEFT", PAD, -318)
+    self.juryMode:SetWidth(INNER)
+
+    self.viewersVote = S:Checkbox(f, "SETTINGS_VIEWERS_VOTE",
+        "SETTINGS_VIEWERS_VOTE_TIP",
+        function() return TC.db.viewersVote end,
+        function(value) TC:SetRule("viewersVote", value) end)
+    self.viewersVote:SetPoint("TOPLEFT", PAD, -344)
+    self.viewersVote:SetWidth(INNER)
 
     -- Draw style: carousel or wheel, for the theme draw and the player draw separately.
     local styleLabel = S:Label(f, "SETTINGS_DRAW_STYLE")
-    styleLabel:SetPoint("TOPLEFT", PAD, -278)
+    styleLabel:SetPoint("TOPLEFT", PAD, -386)
     self.styleRows = {}
     local labelW = 104
     local btnW = math.floor((INNER - labelW - 4) / 2)
     for i, row in ipairs({ { key = "themeSpinner", label = "SETTINGS_DRAW_THEMES" },
                            { key = "playerSpinner", label = "SETTINGS_DRAW_PLAYERS" } }) do
-        local y = -296 - (i - 1) * 32
+        local y = -404 - (i - 1) * 32
         local text = S:Text(f, 12, C.text)
         text:SetPoint("TOPLEFT", PAD, y)
         text:SetSize(labelW, 26)
@@ -108,7 +133,12 @@ function Settings:Refresh()
     end
     self.announce:Update()
     self.autoShow:Update()
-    self.restartRounds:Update()
+    self.viewer:Update()
+    local isLeader = TC:IsLeader()
+    for _, box in ipairs({ self.restartRounds, self.juryMode, self.viewersVote }) do
+        box:SetEnabled(isLeader)
+        box:Update()
+    end
     for _, row in ipairs(self.styleRows) do
         local current = TC.db[row.key] or "reel"
         for _, b in ipairs(row.buttons) do b:SetSelected(b.style == current) end

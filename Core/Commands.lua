@@ -134,7 +134,7 @@ function TC:StartRound(pick)
     if db.phase == "VOTING" then return end
     local voters = {}
     for name in pairs(self.participants) do
-        if name ~= pick then voters[#voters + 1] = name end
+        if name ~= pick and self:CanBeVoter(name) then voters[#voters + 1] = name end
     end
     table.sort(voters)
 
@@ -189,6 +189,32 @@ function TC:ParseMinutes(text)
     if m then return tonumber(m) * 60 + tonumber(s) end
     local minutes = tonumber((text:gsub(",", ".")))
     if minutes and minutes > 0 then return math.floor(minutes * 60 + 0.5) end
+end
+
+-- Leader rules (jury mode, viewers can vote): saved by the leader and sent to everyone.
+-- A change applies from the next round (the voter list is fixed when a round starts).
+function TC:SetRule(key, value)
+    if not self:RequireLeader() then return end
+    self.db[key] = value and true or false
+    self:SendRules()
+    self:Refresh()
+end
+
+function TC:SendRules()
+    local db = self.db
+    self:Send("RULES", db.juryMode and 1 or 0, db.viewersVote and 1 or 0)
+end
+
+-- Viewer mode is each player's own choice; everyone is told so the pool stays right.
+function TC:SetViewer(on)
+    local db = self.db
+    db.viewer = on and true or false
+    local me = self:Me()
+    if me and self.participants[me] then self.participants[me].viewer = db.viewer end
+    self:Send("VIEWER", db.viewer and 1 or 0)
+    Print(db.viewer and L.CORE_VIEWER_ON or L.CORE_VIEWER_OFF)
+    self:Refresh()
+    if ns.Settings then ns.Settings:Refresh() end
 end
 
 function TC:CmdCloseVoting()

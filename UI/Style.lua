@@ -273,13 +273,17 @@ function S:Checkbox(parent, label, tooltip, getter, setter)
         local on = getter()
         fill:SetShown(on)
         box:SetBackdropBorderColor(unpack(on and C.accent or C.border))
+        self:SetAlpha(self:IsEnabled() and 1 or 0.45)
     end
     b:SetScript("OnClick", function(self)
         setter(not getter())
         self:Update()
     end)
+    b:SetMotionScriptsWhileDisabled(true) -- keep the tooltip on greyed-out options
+    b:SetScript("OnEnable", function(self) self:Update() end)
+    b:SetScript("OnDisable", function(self) self:Update() end)
     b:SetScript("OnEnter", function(self)
-        self.label:SetTextColor(unpack(C.accentHi))
+        if self:IsEnabled() then self.label:SetTextColor(unpack(C.accentHi)) end
         if tooltip then
             GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
             GameTooltip:SetText(T(tooltip), 1, 1, 1, 1, true)

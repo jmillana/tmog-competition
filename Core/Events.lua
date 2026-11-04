@@ -110,10 +110,12 @@ SlashCmdList.TMOGCOMPETITION = function(input)
     elseif msg == "announce" then
         db.announce = not db.announce
         Print(db.announce and L.CORE_ANNOUNCE_ON or L.CORE_ANNOUNCE_OFF)
+    elseif msg == "viewer" then
+        TC:SetViewer(not db.viewer)
     elseif msg == "autoshow" then
         db.autoShow = not db.autoShow
         Print(db.autoShow and L.CORE_AUTO_SHOW_ON or L.CORE_AUTO_SHOW_OFF)
     else
-        Print(L.CORE_COMMANDS .. " /tmogc [show | settings | themes | spin | addtheme <name> | countdown <minutes> | gallery | outfit | start | next | close | winner | finish | resetpool | resetall | sync | announce | autoshow]")
+        Print(L.CORE_COMMANDS .. " /tmogc [show | settings | themes | spin | addtheme <name> | countdown <minutes> | gallery | outfit | start | next | close | winner | finish | resetpool | resetall | sync | announce | autoshow | viewer]")
     end
 end

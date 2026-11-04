@@ -4,13 +4,19 @@ local TC, L = ns.TC, ns.L
 
 function TC:ScanGroup()
     local group = wipe(self.group)
+    local jury = wipe(self.jury)
     self.leader = nil
 
     local function add(unit)
         local name = self:UnitFullName(unit)
         if name then
             group[name] = unit
-            if UnitIsGroupLeader(unit) then self.leader = name end
+            if UnitIsGroupLeader(unit) then
+                self.leader = name
+                jury[name] = true
+            elseif IsInRaid() and UnitIsGroupAssistant(unit) then
+                jury[name] = true
+            end
         end
     end
 
@@ -24,12 +30,15 @@ function TC:ScanGroup()
     end
 
     local me = self:Me()
-    if not IsInGroup() then self.leader = me end
+    if not IsInGroup() then
+        self.leader = me
+        if me then jury[me] = true end
+    end
 
     for name in pairs(self.participants) do
         if not group[name] then self.participants[name] = nil end
     end
-    if me then self.participants[me] = { version = self.VERSION } end
+    if me then self.participants[me] = { version = self.VERSION, viewer = self.db and self.db.viewer or false } end
 end
 
 function TC:IsLeader()
