@@ -32,11 +32,11 @@ function Handlers.PLAYERSPIN(self)
     if ns.PlayerDraw then ns.PlayerDraw:StartSpin(self:GetPool()) end
 end
 
-function Handlers.PLAYERRESULT(self, sender, name)
+function Handlers.PLAYERRESULT(self, sender, name, jitter)
     if not name or name == "" or not ns.PlayerDraw then return end
     -- Late or missed PLAYERSPIN: start from our own pool so the reel still stops on it.
     if not ns.PlayerDraw:IsSpinning() then ns.PlayerDraw:StartSpin(self:GetPool()) end
-    ns.PlayerDraw:Land(name)
+    ns.PlayerDraw:Land(name, nil, tonumber(jitter))
 end
 
 function Handlers.VOTE(self, sender, id, score)

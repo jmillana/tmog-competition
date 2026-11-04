@@ -37,7 +37,7 @@ Only the group leader can shuffle, start/close rounds, announce the winner and r
 The addon is available in English and Spanish. By default it follows the game client (`esES`/`esMX` → Spanish, anything
 else → English). Click the gear icon at the top right of the main window (or `/tmogc settings`) to pick Automatic,
 English or Español. The change applies instantly, no reload needed. The settings window also has the chat
-announcement and auto-open options.
+announcement and auto-open options, and the **Draw style** (carousel or wheel) for the theme draw and the player draw.
 
 ### Translating
 Strings live in `Locales/enUS.lua` (also the fallback) and `Locales/esES.lua`; `Locales/Locale.lua` is the lookup core.
@@ -66,7 +66,7 @@ Strings live in `Locales/enUS.lua` (also the fallback) and `Locales/esES.lua`; `
 | `HELLO ver wantReply` | anyone | has the addon; `wantReply=1` asks others to reply and the leader to sync |
 | `PING` | leader | everyone re-sends HELLO |
 | `PLAYERSPIN` | leader | everyone's player draw opens and starts spinning |
-| `PLAYERRESULT name` | leader | picked player; every reel slows down and stops on them (the round follows with `ROUND`) |
+| `PLAYERRESULT name jitter` | leader | picked player; every spinner slows down and stops on them (the round follows with `ROUND`; jitter is where the wheel stops inside the slice) |
 | `TIMER seconds` | leader | show the hh:mm:ss countdown (0 hides it; also part of the sync) |
 | `ROUND id name` | leader | new round |
 | `VOTE id score` | voter | a vote |
@@ -81,14 +81,15 @@ Strings live in `Locales/enUS.lua` (also the fallback) and `Locales/esES.lua`; `
 | `OUTFIT race sex more items` | contestant | their outfit (`slot:appearance:secondary:illusion`, chunked) |
 | `THEMEADD name` / `THEMEDEL name` | leader | add / remove a theme |
 | `THEMESPIN` | leader | everyone's draw opens and starts spinning |
-| `THEMERESULT name jitter` | leader | picked theme; every reel slows down and stops on it (jitter is unused) |
+| `THEMERESULT name jitter` | leader | picked theme; every spinner slows down and stops on it (jitter is where the wheel stops inside the slice) |
 | `THEMERESET` | leader | put used themes back in the pool |
 | `THEMECUR name` + lists `TPOOL`, `TUSED` | leader | theme sync for late joiners / reloads |
 
 ## Theme draw
 Open it with the **Themes** button or `/tmogc themes`. Only the raid leader can add or remove themes and spin.
-The draw is shown as a vertical reel: the selected theme sits in the highlighted middle row, with one theme above and one
-below. With a single theme left, all three rows show it.
+The draw is shown as a carousel (a vertical reel: the selected theme sits in the highlighted middle row, with one theme
+above and one below) or as a wheel with one slice per theme and a pointer at the top. Each player picks the style for the
+theme draw and for the player draw separately under **Draw style** in the settings; it only changes what they see.
 
 1. The leader adds themes (type a name and press Enter or **Add**, or `/tmogc addtheme <name>`).
 2. The leader clicks **Shuffle Themes** in the main window, or **Spin** in the draw window (or `/tmogc spin`). Every player's draw opens and starts spinning.

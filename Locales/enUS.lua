@@ -54,6 +54,12 @@ ns.RegisterLocale("enUS", {
     SETTINGS_AUTO_SHOW_TIP = "Show the competition window automatically when the leader starts a round.",
     SETTINGS_RESTART_ROUNDS = "Restart the round counter for each new competition",
     SETTINGS_RESTART_ROUNDS_TIP = "When a finished competition is followed by a new one, rounds count from 1 again (leader only). Reset All always restarts them.",
+    SETTINGS_DRAW_STYLE = "Draw style",
+    SETTINGS_DRAW_STYLE_TIP = "How you see the draw. Only changes it for you.",
+    SETTINGS_DRAW_THEMES = "Themes",
+    SETTINGS_DRAW_PLAYERS = "Players",
+    SETTINGS_STYLE_REEL = "Carousel",
+    SETTINGS_STYLE_WHEEL = "Wheel",
     SETTINGS_SAVED_NOTE = "Settings are saved for your account.",
 
     -- Chat messages and announcements

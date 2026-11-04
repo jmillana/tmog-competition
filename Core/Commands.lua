@@ -112,12 +112,13 @@ function TC:CmdNextRound()
             return
         end
         local pick = current[math.random(#current)]
-        self:Send("PLAYERRESULT", pick)
+        local jitter = 0.2 + math.random() * 0.6 -- where inside its slice the wheel stops
+        self:Send("PLAYERRESULT", pick, ("%.3f"):format(jitter))
         local function start()
             self.shufflePending = false
             self:StartRound(pick)
         end
-        if not ns.PlayerDraw:Land(pick, start) then start() end
+        if not ns.PlayerDraw:Land(pick, start, jitter) then start() end
     end)
 end
 

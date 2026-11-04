@@ -6,7 +6,7 @@ local C = S.C
 local Settings = {}
 ns.Settings = Settings
 
-local WIDTH, HEIGHT = 330, 350
+local WIDTH, HEIGHT = 330, 440
 local PAD = 16
 local INNER = WIDTH - 2 * PAD
 
@@ -62,6 +62,36 @@ function Settings:Build()
     self.restartRounds:SetPoint("TOPLEFT", PAD, -240)
     self.restartRounds:SetWidth(INNER)
 
+    -- Draw style: carousel or wheel, for the theme draw and the player draw separately.
+    local styleLabel = S:Label(f, "SETTINGS_DRAW_STYLE")
+    styleLabel:SetPoint("TOPLEFT", PAD, -278)
+    self.styleRows = {}
+    local labelW = 104
+    local btnW = math.floor((INNER - labelW - 4) / 2)
+    for i, row in ipairs({ { key = "themeSpinner", label = "SETTINGS_DRAW_THEMES" },
+                           { key = "playerSpinner", label = "SETTINGS_DRAW_PLAYERS" } }) do
+        local y = -296 - (i - 1) * 32
+        local text = S:Text(f, 12, C.text)
+        text:SetPoint("TOPLEFT", PAD, y)
+        text:SetSize(labelW, 26)
+        S:Static(text, row.label)
+        row.buttons = {}
+        for j, style in ipairs(ns.Reel.STYLES) do
+            local b = S:Button(f, style == "wheel" and "SETTINGS_STYLE_WHEEL" or "SETTINGS_STYLE_REEL", btnW, 26,
+                "secondary", function()
+                    TC.db[row.key] = style
+                    self:Refresh()
+                    if ns.Wheel then ns.Wheel:ApplyStyle() end
+                    if ns.PlayerDraw then ns.PlayerDraw:ApplyStyle() end
+                    TC:Refresh()
+                end, "SETTINGS_DRAW_STYLE_TIP")
+            b:SetPoint("TOPLEFT", PAD + labelW + (j - 1) * (btnW + 4), y)
+            b.style = style
+            row.buttons[j] = b
+        end
+        self.styleRows[i] = row
+    end
+
     local note = S:Text(f, 10, C.muted, "CENTER")
     note:SetPoint("BOTTOM", 0, 16)
     note:SetWidth(INNER)
@@ -79,6 +109,10 @@ function Settings:Refresh()
     self.announce:Update()
     self.autoShow:Update()
     self.restartRounds:Update()
+    for _, row in ipairs(self.styleRows) do
+        local current = TC.db[row.key] or "reel"
+        for _, b in ipairs(row.buttons) do b:SetSelected(b.style == current) end
+    end
 end
 
 function Settings:Toggle()

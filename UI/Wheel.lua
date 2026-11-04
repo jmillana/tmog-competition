@@ -1,4 +1,5 @@
--- TmogCompetition: theme draw window (the reel itself is UI/Reel.lua).
+-- TmogCompetition: theme draw window. The spinner (carousel or wheel, picked in the
+-- settings) is UI/Reel.lua.
 --
 -- The module keeps the name "Wheel" because the spin flow (Modules/Themes.lua) drives
 -- it through StartSpin / Land / Abort / IsSpinning.
@@ -26,20 +27,51 @@ local PALETTE = {
 function Wheel:BuildReel(f)
     self.resultLabel = S:Text(f, 10, C.muted, "CENTER")
     self.resultLabel:SetPoint("TOP", 0, -48)
-
-    self.reel = ns.Reel:Create(f, INNER, -64, {
-        emptyKey = "DRAW_NO_THEMES",
-        color = function(seg, n) return self:SegmentColor(seg, n) end,
-        onTick = function(theme) self.result:SetText(S:Color(C.text, theme)) end,
-        onFinish = function(theme)
-            self.resultLabel:SetText(L.DRAW_NEXT_THEME_IS)
-            self.result:SetText(S:Color(C.gold, theme))
-        end,
-    })
-
     self.result = S:Text(f, 18, C.gold, "CENTER")
-    self.result:SetPoint("TOP", self.reel.frame, "BOTTOM", 0, -12)
     self.result:SetWidth(INNER)
+    self.spinners = {}
+    self:ApplyStyle()
+end
+
+-- Shows the carousel or the wheel, as picked in the settings (one spinner per style,
+-- created when first needed). A running draw keeps its spinner until it is over.
+function Wheel:ApplyStyle()
+    if not self.frame then return end
+    local style = TC.db.themeSpinner or "reel"
+    if self.reel and (self.reel.style == style or self.reel.state) then return end
+    local spinner = self.spinners[style]
+    if not spinner then
+        spinner = ns.Reel:Create(self.frame, INNER, -64, {
+            style = style,
+            emptyKey = "DRAW_NO_THEMES",
+            color = function(seg, n) return self:SegmentColor(seg, n) end,
+            onTick = function(theme) self.result:SetText(S:Color(C.text, theme)) end,
+            onFinish = function(theme)
+                self.resultLabel:SetText(L.DRAW_NEXT_THEME_IS)
+                self.result:SetText(S:Color(C.gold, theme))
+            end,
+        })
+        self.spinners[style] = spinner
+    end
+    if self.reel then self.reel.frame:Hide() end
+    self.reel = spinner
+    spinner.frame:Show()
+    self.result:ClearAllPoints()
+    self.result:SetPoint("TOP", spinner.frame, "BOTTOM", 0, -12)
+    self.dy = ns.Reel.Height(style) - ns.Reel.Height("reel") -- the wheel is taller: move the controls down
+    self:Layout()
+end
+
+function Wheel:Layout()
+    local dy = self.dy or 0
+    if not self.spinBtn then return end
+    self.frame:SetHeight(HEIGHT + dy)
+    self.spinBtn:SetPoint("TOP", 0, -276 - dy)
+    self.notLeader:SetPoint("TOP", 0, -286 - dy)
+    self.listLabel:SetPoint("TOPLEFT", PAD, -330 - dy)
+    self.resetBtn:SetPoint("TOPRIGHT", -PAD, -324 - dy)
+    self.input:SetPoint("TOPLEFT", PAD, -352 - dy)
+    self.addBtn:SetPoint("TOPRIGHT", -PAD, -352 - dy)
 end
 
 function Wheel:BuildControls(f)
@@ -82,8 +114,8 @@ function Wheel:Build()
     self.frame = f
     f:SetPoint("CENTER")
     f:SetFrameStrata("HIGH")
-    self:BuildReel(f)
     self:BuildControls(f)
+    self:BuildReel(f)
     f:SetScript("OnShow", function() self:Refresh() end)
 end
 
@@ -107,15 +139,16 @@ end
 function Wheel:StartSpin(pool)
     self:Build()
     self.frame:Show()
+    self:ApplyStyle()
     self.reel:StartSpin(pool)
     self.resultLabel:SetText(L.DRAW_SPINNING)
     TC:Refresh() -- also updates the main window's Shuffle Themes button
 end
 
--- Phase 2: slow down and stop with `pick` in the middle row.
--- (jitter is part of the message format from the old wheel and is not needed here.)
+-- Phase 2: slow down and stop with `pick` under the pointer. jitter (sent by the leader)
+-- is where inside its slice the wheel stops, so every player sees the same result.
 function Wheel:Land(pick, jitter, onDone)
-    if self.reel then return self.reel:Land(pick, onDone) end
+    if self.reel then return self.reel:Land(pick, onDone, jitter) end
     return false
 end
 
@@ -188,6 +221,7 @@ function Wheel:Refresh()
     local db = TC.db
     local isLeader = TC:IsLeader()
 
+    self:ApplyStyle()
     -- While spinning or showing a result the reel keeps its own snapshot of the pool.
     if not self.reel.state then
         self.reel:SyncIdle(db.themes)
@@ -209,7 +243,7 @@ function Wheel:Refresh()
     self.resetBtn:SetEnabled(#db.usedThemes > 0)
 
     self.listLabel:SetText(S:Upper(L:Format("DRAW_THEMES_COUNT", { left = #db.themes, used = #db.usedThemes })))
-    self.listCard:SetPoint("TOPLEFT", PAD, isLeader and -386 or -352)
+    self.listCard:SetPoint("TOPLEFT", PAD, (isLeader and -386 or -352) - (self.dy or 0))
     self:RefreshList(db, isLeader)
 end
 

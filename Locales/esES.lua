@@ -52,6 +52,12 @@ ns.RegisterLocale("esES", {
     SETTINGS_AUTO_SHOW_TIP = "Muestra la ventana de la competición automáticamente cuando el líder empieza una ronda.",
     SETTINGS_RESTART_ROUNDS = "Reiniciar el contador de rondas en cada competición",
     SETTINGS_RESTART_ROUNDS_TIP = "Al empezar una competición nueva tras terminar la anterior, las rondas vuelven a contar desde 1 (solo el líder). Reiniciar todo siempre las reinicia.",
+    SETTINGS_DRAW_STYLE = "Estilo del sorteo",
+    SETTINGS_DRAW_STYLE_TIP = "Cómo ves el sorteo. Solo cambia para ti.",
+    SETTINGS_DRAW_THEMES = "Temáticas",
+    SETTINGS_DRAW_PLAYERS = "Participantes",
+    SETTINGS_STYLE_REEL = "Carrusel",
+    SETTINGS_STYLE_WHEEL = "Ruleta",
     SETTINGS_SAVED_NOTE = "Los ajustes se guardan para tu cuenta.",
 
     -- Chat messages and announcements
